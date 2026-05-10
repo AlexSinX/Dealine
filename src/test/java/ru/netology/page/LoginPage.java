@@ -1,0 +1,40 @@
+package ru.netology.page;
+
+import com.codeborne.selenide.SelenideElement;
+import ru.netology.data.DataHelper;
+
+import static com.codeborne.selenide.Condition.exactText;
+import static com.codeborne.selenide.Condition.visible;
+import org.openqa.selenium.Keys;
+
+import static com.codeborne.selenide.Selenide.$;
+
+public class LoginPage {
+
+    private final SelenideElement loginField = $("[data-test-id=login] input");
+    private final SelenideElement passwordField = $("[data-test-id=password] input");
+    private final SelenideElement loginButton = $("[data-test-id=action-login]");
+    private final SelenideElement errorNotification = $("[data-test-id=error-notification]");
+
+    public VerificationPage validLogin(DataHelper.AuthInfo info) {
+        fillAndSubmit(info);
+        return new VerificationPage();
+    }
+
+    public void invalidLogin(DataHelper.AuthInfo info) {
+        fillAndSubmit(info);
+    }
+
+    private void fillAndSubmit(DataHelper.AuthInfo info) {
+        loginField.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.DELETE);
+        loginField.setValue(info.getLogin());
+        passwordField.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.DELETE);
+        passwordField.setValue(info.getPassword());
+        loginButton.click();
+    }
+
+    public void errorNotificationShouldHaveBlockedUserMessage() {
+        errorNotification.shouldBe(visible)
+                .shouldHave(exactText("Ошибка! Пользователь заблокирован"));
+    }
+}
